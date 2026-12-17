@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Diagnostic et réparation d'ordinateurs, consoles, téléphones et téléviseurs.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='32' fill='%2307110f'/%3E%3Cpath d='M41 22a12 12 0 1 1-17-17l6 6-8 8-6-6a12 12 0 1 1 17 17l24 24-8 8-24-24' fill='none' stroke='%2365efc8' stroke-width='4'/%3E%3C/svg%3E">
+  <title>GameShortYTB Tech — Réparation électronique</title>
+  <style>
+    :root {
+      --bg: #07110f;
+      --bg-soft: #0b1a17;
+      --panel: #10211d;
+      --line: rgba(154, 255, 232, .14);
+      --text: #f1f7f5;
+      --muted: #aabbb6;
+      --accent: #65efc8;
+      --accent-2: #a3ffe8;
+      --ink: #07110f;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 85% 5%, rgba(101, 239, 200, .08), transparent 22rem),
+        linear-gradient(180deg, #07110f 0%, #091512 100%);
+    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
+
+    .shell { width: min(var(--max), calc(100% - 48px)); margin-inline: auto; }
+
+    header {
+      position: fixed;
+      z-index: 20;
+      inset: 0 0 auto;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 17, 15, .82);
+      backdrop-filter: blur(16px);
+    }
+    .nav {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+    .brand-mark {
+      width: 40px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(101, 239, 200, .5);
+      border-radius: 50%;
+      color: var(--accent);
+      background: rgba(101, 239, 200, .07);
+      box-shadow: 0 0 24px rgba(101, 239, 200, .12);
+    }
+    .brand-mark svg { width: 23px; }
+    .brand b { color: var(--accent); }
+    nav { display: flex; align-items: center; gap: 28px; }
+    nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+    nav a:hover { color: var(--text); }
+    .nav-cta {
+      padding: 11px 15px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--text) !important;
+    }
+
+    .hero {
+      min-height: 760px;
+      display: grid;
+      align-items: center;
+      padding: 140px 0 80px;
+      overflow: hidden;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr);
+      align-items: center;
+      gap: 64px;
+    }
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 34px;
+      height: 1px;
+      background: var(--accent);
+    }
+    h1 {
+      max-width: 760px;
+      margin: 22px 0 24px;
+      font-size: clamp(52px, 7vw, 88px);
+      line-height: .96;
+      letter-spacing: -.065em;
+    }
+    h1 em { color: var(--accent); font-style: normal; }
+    .lead {
+      max-width: 610px;
+      margin: 0 0 34px;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+    }
+    .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      min-height: 52px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 0 20px;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
+      background: var(--accent);
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 12px 34px rgba(101, 239, 200, .10);
+      transition: .2s ease;
+    }
+    .btn:hover { background: var(--accent-2); transform: translateY(-2px); }
+    .btn.secondary {
+      border-color: var(--line);
+      background: rgba(255, 255, 255, .02);
+      color: var(--text);
+      box-shadow: none;
+    }
+    .btn.secondary:hover { border-color: rgba(101, 239, 200, .45); background: rgba(101, 239, 200, .06); }
+
+    .device-wrap { position: relative; min-height: 480px; display: grid; place-items: center; }
+    .device-wrap::before {
+      content: "";
+      position: absolute;
+      width: 390px;
+      height: 390px;
+      border: 1px solid rgba(101, 239, 200, .12);
+      border-radius: 50%;
+      box-shadow: 0 0 100px rgba(101, 239, 200, .07), inset 0 0 100px rgba(101, 239, 200, .025);
+    }
+    .device-wrap::after {
+      content: "";
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border: 1px dashed rgba(101, 239, 200, .17);
+      border-radius: 50%;
+      animation: spin 30s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .device {
+      position: relative;
+      z-index: 2;
+      width: 330px;
+      height: 410px;
+      display: grid;
+      grid-template-rows: 44px 1fr 44px;
+      border: 1px solid rgba(188, 255, 238, .22);
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(23, 45, 40, .96), rgba(8, 20, 17, .96));
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .45), inset 0 1px rgba(255, 255, 255, .05);
+      transform: rotate(4deg);
+    }
+    .device-top, .device-base { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; }
+    .device-top span { color: var(--muted); font-size: 11px; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .screen {
+      margin: 0 14px;
+      border: 1px solid rgba(101, 239, 200, .16);
+      border-radius: 14px;
+      background:
+        linear-gradient(rgba(101, 239, 200, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(101, 239, 200, .035) 1px, transparent 1px),
+        #091713;
+      background-size: 22px 22px;
+      display: grid;
+      place-items: center;
+    }
+    .screen-core {
+      width: 128px;
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(101, 239, 200, .32);
+      border-radius: 50%;
+      box-shadow: 0 0 40px rgba(101, 239, 200, .12);
+    }
+    .screen-core svg { width: 58px; color: var(--accent); }
+    .device-base { justify-content: center; }
+    .device-base i { width: 46px; height: 4px; border-radius: 4px; background: rgba(255, 255, 255, .13); }
+
+    section { padding: 110px 0; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 32px;
+      margin-bottom: 38px;
+    }
+    h2 {
+      margin: 12px 0 0;
+      max-width: 680px;
+      font-size: clamp(38px, 5vw, 64px);
+      line-height: 1;
+      letter-spacing: -.045em;
+    }
+    .section-head p { max-width: 430px; margin: 0 0 4px; color: var(--muted); line-height: 1.7; }
+
+    .services { border-top: 1px solid var(--line); }
+    .service-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 12px; }
+    .service-card {
+      min-height: 270px;
+      padding: 30px;
+      border-right: 1px solid var(--line);
+      background: rgba(255, 255, 255, .012);
+      transition: .25s ease;
+    }
+    .service-card:last-child { border-right: 0; }
+    .service-card:hover { background: rgba(101, 239, 200, .045); }
+    .service-icon {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 48px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--accent);
+    }
+    .service-icon svg { width: 22px; }
+    .service-card h3 { margin: 0 0 12px; font-size: 20px; }
+    .service-card p { margin: 0; color: var(--muted); line-height: 1.65; font-size: 15px; }
+
+    .process { background: var(--bg-soft); border-block: 1px solid var(--line); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .step { position: relative; padding: 18px 44px 18px 0; }
+    .step:not(:last-child)::after {
+      content: "";
+      position: absolute;
+      top: 39px;
+      right: 32px;
+      width: 45%;
+      height: 1px;
+      background: var(--line);
+    }
+    .step-num {
+      display: block;
+      margin-bottom: 22px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .12em;
+    }
+    .step h3 { margin: 0 0 10px; }
+    .step p { max-width: 270px; margin: 0; color: var(--muted); line-height: 1.7; }
+
+    .estimate-grid { display: grid; grid-template-columns: .82fr 1.18fr; gap: 24px; }
+    .estimate-copy, .form-card {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .018);
+    }
+    .estimate-copy { padding: 38px; }
+    .estimate-copy h2 { font-size: 44px; }
+    .estimate-copy p { color: var(--muted); line-height: 1.75; }
+    .price {
+      margin-top: 50px;
+      padding-top: 24px;
+      border-top: 1px solid var(--line);
+    }
+    .price-label { color: var(--muted); font-size: 13px; }
+    .price-value { margin-top: 8px; color: var(--accent); font-size: 38px; font-weight: 900; letter-spacing: -.04em; }
+    .form-card { padding: 38px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    label { display: block; color: var(--muted); font-size: 13px; font-weight: 800; }
+    label.full { grid-column: 1 / -1; }
+    input, select, textarea {
+      width: 100%;
+      margin-top: 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      outline: none;
+      background: #091512;
+      color: var(--text);
+    }
+    input, select { height: 52px; padding: 0 14px; }
+    textarea { min-height: 142px; resize: vertical; padding: 14px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(101, 239, 200, .07); }
+    .form-actions { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
+    #estStatus, #status { min-height: 20px; margin: 14px 0 0; color: var(--accent); font-size: 13px; }
+
+    .contact { border-top: 1px solid var(--line); }
+    .contact-grid { display: grid; grid-template-columns: .72fr 1.28fr; gap: 70px; }
+    .contact-copy h2 { font-size: 54px; }
+    .contact-copy p { color: var(--muted); line-height: 1.75; }
+    .contact-email { display: inline-block; margin-top: 20px; color: var(--accent); text-decoration: none; font-weight: 900; }
+
+    footer { border-top: 1px solid var(--line); }
+    .footer-inner { height: 88px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+
+    @media (max-width: 980px) {
+      .hero-grid, .estimate-grid, .contact-grid { grid-template-columns: 1fr; }
+      .device-wrap { display: none; }
+      .hero { min-height: auto; }
+      .service-grid { grid-template-columns: 1fr 1fr; }
+      .service-card:nth-child(2) { border-right: 0; }
+      .service-card:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+      .contact-grid { gap: 30px; }
+    }
+    @media (max-width: 680px) {
+      .shell { width: min(var(--max), calc(100% - 32px)); }
+      .nav { height: 68px; }
+      nav a:not(.nav-cta) { display: none; }
+      .brand { font-size: 14px; }
+      .hero { padding-top: 118px; }
+      h1 { font-size: 50px; }
+      .lead { font-size: 16px; }
+      section { padding: 76px 0; }
+      .section-head { display: block; }
+      .section-head p { margin-top: 20px; }
+      .service-grid, .steps { grid-template-columns: 1fr; }
+      .service-card { min-height: 220px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .service-card:last-child { border-bottom: 0; }
+      .service-icon { margin-bottom: 30px; }
+      .step { padding-bottom: 28px; }
+      .step:not(:last-child)::after { display: none; }
+      .fields { grid-template-columns: 1fr; }
+      label.full { grid-column: auto; }
+      .estimate-copy, .form-card { padding: 24px; }
+      .form-actions { align-items: stretch; flex-direction: column; }
+      .contact-copy h2 { font-size: 42px; }
+      .footer-inner { height: auto; min-height: 96px; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="shell nav">
+      <a class="brand" href="#" aria-label="Accueil">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4 4 0 0 0-5-5l2.1 2.1-2.8 2.8-2.1-2.1a4 4 0 0 0 5 5L20 17.2 17.2 20l-8.1-8.1a4 4 0 0 0-5-5l2.1 2.1 2.8-2.8"/></svg>
+        </span>
+        <span>GAMESHORTYTB <b>TECH</b></span>
+      </a>
+      <nav aria-label="Navigation principale">
+        <a href="#services">Services</a>
+        <a href="#apropos">Méthode</a>
+        <a href="#devis">Devis</a>
+        <a class="nav-cta" href="#contact">Me contacter</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="shell hero-grid">
+        <div>
+          <div class="eyebrow">Réparation électronique</div>
+          <h1>Votre appareil mérite une <em>second chance.</em></h1>
+          <p class="lead">Diagnostic, entretien et réparation d’ordinateurs, consoles, téléphones et téléviseurs. Une prise en charge claire, du premier constat jusqu’à la solution.</p>
+          <div class="actions">
+            <a class="btn" href="#contact">Décrire ma panne <span aria-hidden="true">↗</span></a>
+            <a class="btn secondary" href="#services">Voir les services</a>
+          </div>
+        </div>
+        <div class="device-wrap" aria-hidden="true">
+          <div class="device">
+            <div class="device-top"><span>GSYT — DIAGNOSTIC</span><i class="status-dot"></i></div>
+            <div class="screen">
+              <div class="screen-core">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M7 7.5h10v9H7z"/><path d="M9.5 10.5h5M9.5 13.5h5"/><path d="M9 7.5V5h6v2.5M9 16.5V19h6v-2.5"/></svg>
+              </div>
+            </div>
+            <div class="device-base"><i></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="services" id="services">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Expertise</div>
+            <h2>Mes domaines d’intervention</h2>
+          </div>
+          <p>Chaque demande est étudiée selon la panne, le modèle et les pièces disponibles.</p>
+        </div>
+        <div class="service-grid">
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+            <h3>Ordinateurs</h3>
+            <p>Nettoyage, diagnostic, dépannage logiciel et remplacement de composants.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="7" width="18" height="11" rx="3"/><path d="M8 11v4M6 13h4M16.5 11.5h.01M18.5 14h.01"/></svg></div>
+            <h3>Consoles</h3>
+            <p>Recherche de pannes, entretien et interventions adaptées à votre modèle.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg></div>
+            <h3>Téléphones</h3>
+            <p>Diagnostic, écran, batterie et connecteur selon disponibilité des pièces.</p>
+          </article>
+          <article class="service-card">
+            <div class="service-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+            <h3>Téléviseurs</h3>
+            <p>Identification des problèmes et étude des possibilités de réparation.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="process" id="apropos">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Méthode</div>
+            <h2>Simple. Clair. Sans surprise.</h2>
+          </div>
+        </div>
+        <div class="steps">
+          <article class="step"><span class="step-num">01 / CONTACT</span><h3>Décrivez la panne</h3><p>Indiquez l’appareil, le modèle et les symptômes observés.</p></article>
+          <article class="step"><span class="step-num">02 / DIAGNOSTIC</span><h3>Étude de faisabilité</h3><p>Je vérifie les pistes de réparation et les pièces nécessaires.</p></article>
+          <article class="step"><span class="step-num">03 / VALIDATION</span><h3>Devis avant intervention</h3><p>Le tarif est confirmé avec vous avant toute réparation.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="devis">
+      <div class="shell estimate-grid">
+        <div class="estimate-copy">
+          <div class="eyebrow">Estimation</div>
+          <h2>À quoi peut ressembler votre devis&nbsp;?</h2>
+          <p>Sélectionnez votre appareil et le type d’intervention pour obtenir une fourchette indicative.</p>
+          <div class="price">
+            <div class="price-label">Fourchette estimée</div>
+            <div class="price-value" id="estPrice" aria-live="polite">—</div>
+          </div>
+        </div>
+        <form class="form-card" id="estimateForm">
+          <div class="fields">
+            <label>Type d’appareil
+              <select id="estDevice">
+                <option value="pc">Ordinateur</option>
+                <option value="console">Console</option>
+                <option value="phone">Téléphone</option>
+                <option value="tv">Téléviseur</option>
+              </select>
+            </label>
+            <label>Type d’intervention
+              <select id="estRepair"></select>
+            </label>
+            <label class="full">Modèle de l’appareil <span style="font-weight:400">(facultatif)</span>
+              <input id="estModel" maxlength="120" placeholder="Ex. Nintendo Switch Lite">
+            </label>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn">Préparer ma demande ↗</button>
+            <span id="estStatus" role="status" aria-live="polite"></span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="contact" id="contact">
+      <div class="shell contact-grid">
+        <div class="contact-copy">
+          <div class="eyebrow">Votre demande</div>
+          <h2>Faisons parler votre appareil.</h2>
+          <p>Présentez la panne en quelques lignes. Votre application de messagerie préparera un e-mail prêt à envoyer.</p>
+          <a class="contact-email" href="mailto:noahprocrosnier@gmail.com">noahprocrosnier@gmail.com</a>
+        </div>
+        <form class="form-card" id="request">
+          <div class="fields">
+            <label>Votre nom
+              <input id="name" required maxlength="100" placeholder="Votre nom">
+            </label>
+            <label>Votre e-mail
+              <input id="email" type="email" required placeholder="vous@exemple.fr">
+            </label>
+            <label>Type d’appareil
+              <select id="device">
+                <option>Ordinateur</option>
+                <option>Console</option>
+                <option>Téléphone</option>
+                <option>Téléviseur</option>
+                <option>Autre</option>
+              </select>
+            </label>
+            <label>Marque et modèle
+              <input id="model" maxlength="120" placeholder="Ex. Nintendo Switch Lite">
+            </label>
+            <label class="full">Décrivez la panne
+              <textarea id="issue" required maxlength="2000" placeholder="Que se passe-t-il ? Depuis quand ?"></textarea>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">Envoyer ma demande ↗</button>
+          </div>
+          <p id="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="shell footer-inner">
+      <span>© <span id="year"></span> GameShortYTB Tech</span>
+      <span>Site de présentation indépendant</span>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    document.getElementById('request').addEventListener('submit', function (event) {
+      event.preventDefault();
+      const value = id => document.getElementById(id).value.trim();
+      const body = [
+        'Nom : ' + value('name'),
+        'E-mail : ' + value('email'),
+        'Appareil : ' + value('device'),
+        'Modèle : ' + value('model'),
+        '',
+        'Panne :',
+        value('issue')
+      ].join('\n');
+      document.getElementById('status').textContent = 'Votre messagerie va s’ouvrir. Vérifiez le message puis envoyez-le.';
+      window.location.href = 'mailto:noahprocrosnier@gmail.com?subject=' +
+        encodeURIComponent('Demande de devis — ' + value('device')) +
+        '&body=' + encodeURIComponent(body);
+    });
+
+    (function () {
+      const catalog = {
+        pc: [['Diagnostic', 10, 20], ['Nettoyage interne', 20, 35], ['Réinstallation système', 30, 45], ['Remplacement de composant (hors pièce)', 20, 40]],
+        console: [['Diagnostic', 10, 20], ['Nettoyage interne', 25, 40], ['Remplacement port de charge (hors pièce)', 40, 60], ['Remplacement ventilateur (hors pièce)', 20, 40]],
+        phone: [['Diagnostic', 10, 20], ['Écran (hors pièce)', 25, 40], ['Batterie (hors pièce)', 20, 30], ['Connecteur de charge (hors pièce)', 30, 50]],
+        tv: [['Diagnostic', 20, 30], ['Recherche de panne alimentation', 30, 50], ['Remplacement de carte (hors pièce)', 40, 60]]
+      };
+      const byId = id => document.getElementById(id);
+      const euro = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+
+      function update() {
+        const options = catalog[byId('estDevice').value];
+        byId('estRepair').replaceChildren(...options.map((option, index) => {
+          const element = document.createElement('option');
+          element.value = index;
+          element.textContent = option[0];
+          return element;
+        }));
+        show();
+      }
+
+      function show() {
+        const item = catalog[byId('estDevice').value][Number(byId('estRepair').value)];
+        byId('estPrice').textContent = euro(item[1]) + ' — ' + euro(item[2]);
+      }
+
+      byId('estDevice').addEventListener('change', update);
+      byId('estRepair').addEventListener('change', show);
+      byId('estimateForm').addEventListener('submit', event => {
+        event.preventDefault();
+        const item = catalog[byId('estDevice').value][Number(byId('estRepair').value)];
+        const type = byId('estDevice').selectedOptions[0].textContent;
+        byId('device').value = type;
+        byId('model').value = byId('estModel').value.trim();
+        byId('issue').value = 'Demande de devis : ' + item[0] + '. Estimation indicative : ' +
+          euro(item[1]) + ' à ' + euro(item[2]) + ' hors pièces. Merci de confirmer le tarif après diagnostic.';
+        byId('estStatus').textContent = 'Demande préparée';
+        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
+      });
+      update();
+    })();
+  </script>
+</body>
+</html>
