@@ -317,6 +317,21 @@
     input:focus, select:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(101, 239, 200, .07); }
     .form-actions { display: flex; align-items: center; gap: 16px; margin-top: 18px; }
     #estStatus, #status { min-height: 20px; margin: 14px 0 0; color: var(--accent); font-size: 13px; }
+    .quote-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .quote-lines { display: grid; gap: 10px; margin-top: 18px; }
+    .quote-line {
+      display: grid;
+      grid-template-columns: 110px 1fr 76px 96px 38px;
+      gap: 8px;
+      align-items: center;
+    }
+    .quote-line input, .quote-line select { height: 44px; margin: 0; }
+    .remove-line { width: 38px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); cursor: pointer; }
+    .quote-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .quote-summary div { padding: 14px; border: 1px solid var(--line); border-radius: 8px; }
+    .quote-summary span { display: block; color: var(--muted); font-size: 12px; }
+    .quote-summary strong { display: block; margin-top: 5px; color: var(--accent); }
+    #quotePrint { display: none; }
 
     .contact { border-top: 1px solid var(--line); }
     .contact-grid { display: grid; grid-template-columns: .72fr 1.28fr; gap: 70px; }
@@ -326,6 +341,14 @@
 
     footer { border-top: 1px solid var(--line); }
     .footer-inner { height: 88px; display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 13px; }
+    @media print {
+      body { background: white; color: #111; }
+      body > * { display: none !important; }
+      #quotePrint { display: block !important; }
+      #quotePrint table { width: 100%; border-collapse: collapse; margin-top: 24px; }
+      #quotePrint th, #quotePrint td { border-bottom: 1px solid #ccc; padding: 10px; text-align: left; }
+      #quotePrint .quote-total { text-align: right; font-size: 20px; margin-top: 20px; }
+    }
 
     @media (max-width: 980px) {
       .hero-grid, .estimate-grid, .contact-grid { grid-template-columns: 1fr; }
@@ -357,6 +380,10 @@
       label.full { grid-column: auto; }
       .estimate-copy, .form-card { padding: 24px; }
       .form-actions { align-items: stretch; flex-direction: column; }
+      .quote-grid { grid-template-columns: 1fr; }
+      .quote-line { grid-template-columns: 1fr 76px 96px 38px; }
+      .quote-line select { grid-column: 1 / -1; }
+      .quote-summary { grid-template-columns: 1fr; }
       .contact-copy h2 { font-size: 42px; }
       .footer-inner { height: auto; min-height: 96px; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
     }
@@ -467,33 +494,28 @@
     <section id="devis">
       <div class="shell estimate-grid">
         <div class="estimate-copy">
-          <div class="eyebrow">Estimation</div>
-          <h2>À quoi peut ressembler votre devis&nbsp;?</h2>
-          <p>Sélectionnez votre appareil et le type d’intervention pour obtenir une fourchette indicative.</p>
-          <div class="price">
-            <div class="price-label">Fourchette estimée</div>
-            <div class="price-value" id="estPrice" aria-live="polite">—</div>
+          <div class="eyebrow">Devis personnalisé</div>
+          <h2>Composez une intervention sur mesure.</h2>
+          <p>Ajoutez uniquement les éléments utiles : diagnostic, main-d’œuvre, pièces et quantités. Le montant est recalculé automatiquement.</p>
+          <div class="quote-summary">
+            <div><span>Total HT</span><strong id="quoteHT">0 €</strong></div>
+            <div><span>TVA 20 %</span><strong id="quoteTVA">0 €</strong></div>
+            <div><span>Total TTC</span><strong id="quoteTTC">0 €</strong></div>
           </div>
         </div>
         <form class="form-card" id="estimateForm">
-          <div class="fields">
-            <label>Type d’appareil
-              <select id="estDevice">
-                <option value="pc">Ordinateur</option>
-                <option value="console">Console</option>
-                <option value="phone">Téléphone</option>
-                <option value="tv">Téléviseur</option>
-              </select>
+          <div class="quote-grid">
+            <label>Client
+              <input id="quoteClient" maxlength="120" placeholder="Nom du client">
             </label>
-            <label>Type d’intervention
-              <select id="estRepair"></select>
-            </label>
-            <label class="full">Modèle de l’appareil <span style="font-weight:400">(facultatif)</span>
-              <input id="estModel" maxlength="120" placeholder="Ex. Nintendo Switch Lite">
+            <label>Appareil
+              <input id="quoteDevice" maxlength="120" placeholder="Ex. Nintendo Switch OLED">
             </label>
           </div>
+          <div class="quote-lines" id="quoteLines"></div>
           <div class="form-actions">
-            <button type="submit" class="btn">Préparer ma demande ↗</button>
+            <button type="button" class="btn secondary" id="addQuoteLine">Ajouter une ligne</button>
+            <button type="submit" class="btn">Préparer le devis PDF ↗</button>
             <span id="estStatus" role="status" aria-live="polite"></span>
           </div>
         </form>
@@ -541,6 +563,8 @@
     </section>
   </main>
 
+  <div id="quotePrint"></div>
+
   <footer>
     <div class="shell footer-inner">
       <span>© <span id="year"></span> GameShortYTB Tech</span>
@@ -570,45 +594,86 @@
     });
 
     (function () {
-      const catalog = {
-        pc: [['Diagnostic', 10, 20], ['Nettoyage interne', 20, 35], ['Réinstallation système', 30, 45], ['Remplacement de composant (hors pièce)', 20, 40]],
-        console: [['Diagnostic', 10, 20], ['Nettoyage interne', 25, 40], ['Remplacement port de charge (hors pièce)', 40, 60], ['Remplacement ventilateur (hors pièce)', 20, 40]],
-        phone: [['Diagnostic', 10, 20], ['Écran (hors pièce)', 25, 40], ['Batterie (hors pièce)', 20, 30], ['Connecteur de charge (hors pièce)', 30, 50]],
-        tv: [['Diagnostic', 20, 30], ['Recherche de panne alimentation', 30, 50], ['Remplacement de carte (hors pièce)', 40, 60]]
-      };
       const byId = id => document.getElementById(id);
-      const euro = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 });
+      const euro = n => n.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR', maximumFractionDigits: 2 });
+      const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+      })[char]);
+      const lines = byId('quoteLines');
 
-      function update() {
-        const options = catalog[byId('estDevice').value];
-        byId('estRepair').replaceChildren(...options.map((option, index) => {
-          const element = document.createElement('option');
-          element.value = index;
-          element.textContent = option[0];
-          return element;
-        }));
-        show();
+      function addLine(description = '', type = 'Main-d’œuvre', quantity = 1, price = 0) {
+        const line = document.createElement('div');
+        line.className = 'quote-line';
+        line.innerHTML =
+          '<select aria-label="Type de ligne">' +
+            '<option>Main-d’œuvre</option><option>Pièce</option><option>Diagnostic</option><option>Autre</option>' +
+          '</select>' +
+          '<input type="text" class="quote-description" maxlength="160" placeholder="Description" aria-label="Description">' +
+          '<input type="number" class="quote-quantity" min="1" step="1" value="' + quantity + '" aria-label="Quantité">' +
+          '<input type="number" class="quote-price" min="0" step="0.01" value="' + price + '" aria-label="Prix unitaire HT">' +
+          '<button type="button" class="remove-line" aria-label="Supprimer">×</button>';
+        line.querySelector('select').value = type;
+        line.querySelector('.quote-description').value = description;
+        line.querySelectorAll('input').forEach(input => input.addEventListener('input', calculate));
+        line.querySelector('select').addEventListener('change', calculate);
+        line.querySelector('.remove-line').addEventListener('click', () => {
+          line.remove();
+          calculate();
+        });
+        lines.appendChild(line);
+        calculate();
       }
 
-      function show() {
-        const item = catalog[byId('estDevice').value][Number(byId('estRepair').value)];
-        byId('estPrice').textContent = euro(item[1]) + ' — ' + euro(item[2]);
+      function calculate() {
+        let ht = 0;
+        lines.querySelectorAll('.quote-line').forEach(line => {
+          const quantity = Number(line.querySelector('.quote-quantity').value) || 0;
+          const price = Number(line.querySelector('.quote-price').value) || 0;
+          ht += quantity * price;
+        });
+        const tva = ht * 0.20;
+        byId('quoteHT').textContent = euro(ht);
+        byId('quoteTVA').textContent = euro(tva);
+        byId('quoteTTC').textContent = euro(ht + tva);
       }
 
-      byId('estDevice').addEventListener('change', update);
-      byId('estRepair').addEventListener('change', show);
-      byId('estimateForm').addEventListener('submit', event => {
+      byId('addQuoteLine').addEventListener('click', () => addLine());
+      addLine('Diagnostic', 'Diagnostic', 1, 20);
+      addLine('Main-d’œuvre', 'Main-d’œuvre', 1, 0);
+
+      byId('estimateForm').onsubmit = event => {
         event.preventDefault();
-        const item = catalog[byId('estDevice').value][Number(byId('estRepair').value)];
-        const type = byId('estDevice').selectedOptions[0].textContent;
-        byId('device').value = type;
-        byId('model').value = byId('estModel').value.trim();
-        byId('issue').value = 'Demande de devis : ' + item[0] + '. Estimation indicative : ' +
-          euro(item[1]) + ' à ' + euro(item[2]) + ' hors pièces. Merci de confirmer le tarif après diagnostic.';
-        byId('estStatus').textContent = 'Demande préparée';
-        document.getElementById('contact').scrollIntoView({ behavior: 'smooth' });
-      });
-      update();
+        const client = byId('quoteClient').value.trim();
+        const device = byId('quoteDevice').value.trim();
+        if (!client || !device) {
+          byId('estStatus').textContent = 'Veuillez renseigner le client et l’appareil.';
+          return;
+        }
+        let ht = 0;
+        let rows = '';
+        lines.querySelectorAll('.quote-line').forEach(line => {
+          const type = line.querySelector('select').value;
+          const description = line.querySelector('.quote-description').value.trim();
+          const quantity = Number(line.querySelector('.quote-quantity').value) || 0;
+          const price = Number(line.querySelector('.quote-price').value) || 0;
+          if (!description || quantity <= 0) return;
+          const total = quantity * price;
+          ht += total;
+          rows += '<tr><td>' + escapeHTML(type) + '</td><td>' + escapeHTML(description) + '</td><td>' + quantity + '</td><td>' + euro(price) + '</td><td>' + euro(total) + '</td></tr>';
+        });
+        if (!rows) {
+          byId('estStatus').textContent = 'Ajoutez au moins une ligne au devis.';
+          return;
+        }
+        const tva = ht * 0.20;
+        byId('quotePrint').innerHTML =
+          '<h1>DEVIS</h1><p>GameShortYTB Tech</p><p>Client : ' + escapeHTML(client) + '<br>Appareil : ' + escapeHTML(device) + '<br>Date : ' + new Date().toLocaleDateString('fr-FR') + '</p>' +
+          '<table><thead><tr><th>Type</th><th>Description</th><th>Qté</th><th>Prix HT</th><th>Total HT</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<p class="quote-total"><strong>Total HT : ' + euro(ht) + '<br>TVA 20 % : ' + euro(tva) + '<br>Total TTC : ' + euro(ht + tva) + '</strong></p>' +
+          '<p>Devis valable 30 jours. Aucune intervention avant validation du client.</p>';
+        byId('estStatus').textContent = 'Devis prêt — choisissez « Enregistrer en PDF ».';
+        window.print();
+      };
     })();
   </script>
 </body>
