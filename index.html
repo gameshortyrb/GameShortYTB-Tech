@@ -332,6 +332,20 @@
     .quote-summary span { display: block; color: var(--muted); font-size: 12px; }
     .quote-summary strong { display: block; margin-top: 5px; color: var(--accent); }
     #quotePrint { display: none; }
+    .account-panel { display: grid; grid-template-columns: .8fr 1.2fr; gap: 22px; }
+    .account-box { padding: 28px; border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.018); }
+    .account-box h3 { margin-top: 0; }
+    .account-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+    .account-tabs button { border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--text); padding: 10px 14px; cursor: pointer; }
+    .account-tabs button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .account-entry { display: grid; gap: 14px; }
+    .account-list { display: grid; gap: 12px; }
+    .request-card { padding: 18px; border: 1px solid var(--line); border-radius: 9px; }
+    .request-card h4 { margin: 0 0 8px; }
+    .request-card p { margin: 6px 0; color: var(--muted); line-height: 1.5; }
+    .request-card .quote-edit { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .account-message { min-height: 20px; color: var(--accent); font-size: 13px; }
+    [hidden] { display: none !important; }
 
     .contact { border-top: 1px solid var(--line); }
     .contact-grid { display: grid; grid-template-columns: .72fr 1.28fr; gap: 70px; }
@@ -384,6 +398,7 @@
       .quote-line { grid-template-columns: 1fr 76px 96px 38px; }
       .quote-line select { grid-column: 1 / -1; }
       .quote-summary { grid-template-columns: 1fr; }
+      .account-panel { grid-template-columns: 1fr; }
       .contact-copy h2 { font-size: 42px; }
       .footer-inner { height: auto; min-height: 96px; flex-direction: column; justify-content: center; gap: 8px; text-align: center; }
     }
@@ -406,6 +421,7 @@
         <a href="#services">Services</a>
         <a href="#apropos">Méthode</a>
         <a href="#devis">Devis</a>
+        <a class="nav-cta" href="#compte">Connexion</a>
         <a class="nav-cta" href="#contact">Me contacter</a>
       </nav>
     </div>
@@ -522,6 +538,67 @@
       </div>
     </section>
 
+    <section class="contact" id="compte">
+      <div class="shell">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">Espace sécurisé</div>
+            <h2>Connexion et suivi des demandes</h2>
+          </div>
+          <p>Créez un compte pour retrouver vos demandes et consulter les devis associés.</p>
+        </div>
+        <div class="account-panel">
+          <div class="account-box" id="authBox">
+            <div class="account-tabs">
+              <button type="button" id="showLogin" aria-pressed="true">Connexion</button>
+              <button type="button" id="showSignup" aria-pressed="false">Créer un compte</button>
+            </div>
+            <form class="account-entry" id="authForm">
+              <label id="authNameWrap" hidden>Nom complet
+                <input id="authName" maxlength="120" autocomplete="name" placeholder="Votre nom">
+              </label>
+              <label>Adresse e-mail
+                <input id="authEmail" type="email" required autocomplete="email" placeholder="vous@exemple.fr">
+              </label>
+              <label>Mot de passe
+                <input id="authPassword" type="password" required minlength="8" autocomplete="current-password" placeholder="8 caractères minimum">
+              </label>
+              <button class="btn" type="submit" id="authSubmit">Se connecter</button>
+              <p class="account-message" id="authMessage" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+          <div class="account-box" id="dashboard" hidden>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <h3 id="welcome" style="margin-bottom:0">Mon espace</h3>
+              <button type="button" class="btn secondary" id="signOut">Déconnexion</button>
+            </div>
+            <p class="account-message" id="dashboardMessage" role="status" aria-live="polite"></p>
+            <form class="account-entry" id="requestForm">
+              <h3>Nouvelle demande</h3>
+              <label>Appareil
+                <input id="requestDevice" required maxlength="120" placeholder="Ex. PC portable Lenovo">
+              </label>
+              <label>Modèle <span style="font-weight:400">(facultatif)</span>
+                <input id="requestModel" maxlength="120" placeholder="Référence du modèle">
+              </label>
+              <label>Description de la panne
+                <textarea id="requestIssue" required maxlength="2000" placeholder="Décrivez les symptômes"></textarea>
+              </label>
+              <button type="submit" class="btn">Envoyer la demande</button>
+            </form>
+            <div style="margin-top:28px">
+              <h3>Mes demandes</h3>
+              <div id="requestList" class="account-list"></div>
+            </div>
+            <div id="adminPanel" hidden style="margin-top:28px">
+              <h3>Administration — demandes clients</h3>
+              <div id="adminRequestList" class="account-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="contact" id="contact">
       <div class="shell contact-grid">
         <div class="contact-copy">
@@ -572,6 +649,7 @@
     </div>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
   <script>
     document.getElementById('year').textContent = new Date().getFullYear();
 
@@ -674,6 +752,256 @@
         byId('estStatus').textContent = 'Devis prêt — choisissez « Enregistrer en PDF ».';
         window.print();
       };
+    })();
+  </script>
+  <script>
+    (function () {
+      const supabaseUrl = 'https://VOTRE-PROJET.supabase.co';
+      const supabaseAnonKey = 'VOTRE_CLE_PUBLIQUE_SUPABASE';
+      const configured = !supabaseUrl.includes('VOTRE-PROJET') &&
+        !supabaseAnonKey.includes('VOTRE_CLE_PUBLIQUE');
+      const authBox = document.getElementById('authBox');
+      const dashboard = document.getElementById('dashboard');
+      const authMessage = document.getElementById('authMessage');
+      const dashboardMessage = document.getElementById('dashboardMessage');
+      const statusText = {
+        received: 'Reçue',
+        reviewing: 'En cours d’étude',
+        quoted: 'Devis envoyé',
+        approved: 'Acceptée',
+        rejected: 'Refusée',
+        completed: 'Terminée'
+      };
+      let client = null;
+      let user = null;
+      let mode = 'login';
+
+      const showMessage = (element, message) => { element.textContent = message || ''; };
+
+      function setMode(nextMode) {
+        mode = nextMode;
+        const signup = mode === 'signup';
+        document.getElementById('showLogin').setAttribute('aria-pressed', String(!signup));
+        document.getElementById('showSignup').setAttribute('aria-pressed', String(signup));
+        document.getElementById('authNameWrap').hidden = !signup;
+        document.getElementById('authName').required = signup;
+        document.getElementById('authPassword').autocomplete = signup ? 'new-password' : 'current-password';
+        document.getElementById('authSubmit').textContent = signup ? 'Créer mon compte' : 'Se connecter';
+        showMessage(authMessage, '');
+      }
+
+      document.getElementById('showLogin').addEventListener('click', () => setMode('login'));
+      document.getElementById('showSignup').addEventListener('click', () => setMode('signup'));
+
+      function addText(parent, tag, text, className) {
+        const element = document.createElement(tag);
+        element.textContent = text;
+        if (className) element.className = className;
+        parent.appendChild(element);
+        return element;
+      }
+
+      function renderCustomerRequest(request) {
+        const card = document.createElement('article');
+        card.className = 'request-card';
+        addText(card, 'h4', request.device + (request.model ? ' — ' + request.model : ''));
+        addText(card, 'p', 'État : ' + (statusText[request.status] || request.status));
+        addText(card, 'p', request.issue);
+        addText(card, 'p', 'Demande du ' + new Date(request.created_at).toLocaleDateString('fr-FR'));
+        if (request.quote_total !== null) {
+          addText(card, 'p', 'Montant du devis : ' + Number(request.quote_total).toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' }));
+        }
+        if (request.quote_notes) addText(card, 'p', 'Note : ' + request.quote_notes);
+        return card;
+      }
+
+      async function refreshRequests() {
+        if (!client || !user) return;
+        const { data: ownRequests, error } = await client
+          .from('service_requests')
+          .select('*')
+          .eq('customer_id', user.id)
+          .order('created_at', { ascending: false });
+        if (error) {
+          showMessage(dashboardMessage, 'Impossible de charger vos demandes : ' + error.message);
+          return;
+        }
+        const customerList = document.getElementById('requestList');
+        customerList.replaceChildren();
+        if (!ownRequests.length) addText(customerList, 'p', 'Aucune demande pour le moment.');
+        else ownRequests.forEach(request => customerList.appendChild(renderCustomerRequest(request)));
+
+        const adminPanel = document.getElementById('adminPanel');
+        if (!adminPanel.hidden) await refreshAdminRequests();
+      }
+
+      async function refreshAdminRequests() {
+        const adminList = document.getElementById('adminRequestList');
+        const [{ data: requests, error }, { data: profiles, error: profilesError }] = await Promise.all([
+          client.from('service_requests').select('*').order('created_at', { ascending: false }),
+          client.from('profiles').select('id,email')
+        ]);
+        if (error || profilesError) {
+          showMessage(dashboardMessage, 'Impossible de charger les demandes admin : ' + (error || profilesError).message);
+          return;
+        }
+        const emailById = new Map(profiles.map(profile => [profile.id, profile.email]));
+        adminList.replaceChildren();
+        if (!requests.length) addText(adminList, 'p', 'Aucune demande client.');
+        requests.forEach(request => {
+          const card = document.createElement('article');
+          card.className = 'request-card';
+          addText(card, 'h4', request.device + (request.model ? ' — ' + request.model : ''));
+          addText(card, 'p', 'Client : ' + (emailById.get(request.customer_id) || 'Adresse indisponible'));
+          addText(card, 'p', request.issue);
+          const edit = document.createElement('div');
+          edit.className = 'quote-edit';
+          const statusLabel = addText(edit, 'label', 'État');
+          const state = document.createElement('select');
+          Object.entries(statusText).forEach(([value, label]) => {
+            const option = document.createElement('option');
+            option.value = value;
+            option.textContent = label;
+            state.appendChild(option);
+          });
+          state.value = request.status;
+          statusLabel.appendChild(state);
+          const quoteLabel = addText(edit, 'label', 'Montant du devis TTC (€)');
+          quoteLabel.style.marginTop = '12px';
+          const amount = document.createElement('input');
+          amount.type = 'number';
+          amount.min = '0';
+          amount.step = '0.01';
+          amount.value = request.quote_total ?? '';
+          quoteLabel.appendChild(amount);
+          const notesLabel = addText(edit, 'label', 'Détail du devis / note');
+          notesLabel.style.marginTop = '12px';
+          const notes = document.createElement('textarea');
+          notes.maxLength = 1000;
+          notes.value = request.quote_notes || '';
+          notesLabel.appendChild(notes);
+          const save = document.createElement('button');
+          save.type = 'button';
+          save.className = 'btn';
+          save.style.marginTop = '12px';
+          save.textContent = 'Enregistrer la réponse';
+          save.addEventListener('click', async () => {
+            save.disabled = true;
+            const rawAmount = amount.value.trim();
+            const quoteTotal = rawAmount === '' ? null : Number(rawAmount);
+            if (quoteTotal !== null && (!Number.isFinite(quoteTotal) || quoteTotal < 0)) {
+              showMessage(dashboardMessage, 'Le montant doit être un nombre positif.');
+              save.disabled = false;
+              return;
+            }
+            const { error: saveError } = await client.from('service_requests').update({
+              status: state.value,
+              quote_total: quoteTotal,
+              quote_notes: notes.value.trim(),
+              updated_at: new Date().toISOString()
+            }).eq('id', request.id);
+            if (saveError) showMessage(dashboardMessage, 'Enregistrement impossible : ' + saveError.message);
+            else {
+              showMessage(dashboardMessage, 'Réponse enregistrée.');
+              await refreshRequests();
+            }
+            save.disabled = false;
+          });
+          edit.append(state, amount, notes, save);
+          card.appendChild(edit);
+          adminList.appendChild(card);
+        });
+      }
+
+      async function openDashboard(sessionUser) {
+        user = sessionUser;
+        if (!user) {
+          authBox.hidden = false;
+          dashboard.hidden = true;
+          return;
+        }
+        const { data: profile, error } = await client.from('profiles')
+          .select('full_name,role').eq('id', user.id).single();
+        if (error) {
+          showMessage(authMessage, 'Profil indisponible : ' + error.message);
+          return;
+        }
+        authBox.hidden = true;
+        dashboard.hidden = false;
+        document.getElementById('welcome').textContent =
+          (profile.full_name ? 'Bonjour ' + profile.full_name : 'Mon espace');
+        document.getElementById('requestForm').hidden = profile.role === 'admin';
+        document.getElementById('adminPanel').hidden = profile.role !== 'admin';
+        showMessage(dashboardMessage, profile.role === 'admin' ? 'Connecté en administrateur.' : '');
+        await refreshRequests();
+      }
+
+      document.getElementById('authForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!client) {
+          showMessage(authMessage, 'Connexion à configurer : créez votre projet Supabase et renseignez son URL et sa clé publique dans index.html.');
+          return;
+        }
+        const email = document.getElementById('authEmail').value.trim();
+        const password = document.getElementById('authPassword').value;
+        const submit = document.getElementById('authSubmit');
+        submit.disabled = true;
+        showMessage(authMessage, '');
+        if (mode === 'signup') {
+          const fullName = document.getElementById('authName').value.trim();
+          const { data, error } = await client.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName } }
+          });
+          if (error) showMessage(authMessage, error.message);
+          else if (data.session) showMessage(authMessage, 'Compte créé. Chargement de votre espace…');
+          else showMessage(authMessage, 'Compte créé. Vérifiez votre e-mail pour confirmer l’inscription.');
+        } else {
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) showMessage(authMessage, error.message);
+          else showMessage(authMessage, 'Connexion réussie. Chargement de votre espace…');
+        }
+        submit.disabled = false;
+      });
+
+      document.getElementById('signOut').addEventListener('click', async () => {
+        const { error } = await client.auth.signOut();
+        if (error) showMessage(dashboardMessage, 'Déconnexion impossible : ' + error.message);
+      });
+
+      document.getElementById('requestForm').addEventListener('submit', async event => {
+        event.preventDefault();
+        if (!user) return;
+        const button = event.currentTarget.querySelector('button[type="submit"]');
+        button.disabled = true;
+        const { error } = await client.from('service_requests').insert({
+          customer_id: user.id,
+          device: document.getElementById('requestDevice').value.trim(),
+          model: document.getElementById('requestModel').value.trim(),
+          issue: document.getElementById('requestIssue').value.trim()
+        });
+        if (error) showMessage(dashboardMessage, 'Envoi impossible : ' + error.message);
+        else {
+          event.currentTarget.reset();
+          showMessage(dashboardMessage, 'Votre demande a bien été enregistrée.');
+          await refreshRequests();
+        }
+        button.disabled = false;
+      });
+
+      if (!configured || !window.supabase) {
+        showMessage(authMessage, 'Service de connexion à configurer : un projet Supabase, son URL et sa clé publique sont nécessaires.');
+      } else {
+        client = window.supabase.createClient(supabaseUrl, supabaseAnonKey);
+        client.auth.getSession().then(({ data, error }) => {
+          if (error) showMessage(authMessage, 'Session impossible à vérifier : ' + error.message);
+          else if (data.session) openDashboard(data.session.user);
+        });
+        client.auth.onAuthStateChange((_event, session) => {
+          window.setTimeout(() => openDashboard(session ? session.user : null), 0);
+        });
+      }
     })();
   </script>
 </body>
